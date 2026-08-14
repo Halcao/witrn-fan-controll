@@ -31,3 +31,15 @@ def test_power_command_parses_arguments(monkeypatch) -> None:
     result = runner.invoke(cli.app, ["power", "3", "--address", "AA:BB"])
     assert result.exit_code == 0
     assert "power set to 3" in result.stdout
+
+
+def test_tui_command_launches_runner(monkeypatch) -> None:
+    calls = []
+
+    def fake_run_tui(*, address, timeout):
+        calls.append((address, timeout))
+
+    monkeypatch.setattr(cli, "run_tui", fake_run_tui)
+    result = runner.invoke(cli.app, ["tui", "--address", "AA:BB", "--timeout", "3"])
+    assert result.exit_code == 0
+    assert calls == [("AA:BB", 3.0)]

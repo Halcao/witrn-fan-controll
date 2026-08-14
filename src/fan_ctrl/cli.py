@@ -11,6 +11,7 @@ from .discovery import scan_w96d
 from .exceptions import FanCtrlError
 from .protocol import StatusSnapshot
 from .transport import BleakTransport
+from .tui import run_tui
 
 app = Typer(help="Control a WITRN W96D fan over BLE.")
 battery_app = Typer(help="Read or configure battery information.")
@@ -62,6 +63,11 @@ def scan(timeout: float = 5.0) -> None:
     for device in devices:
         suffix = f" rssi={device.rssi}" if device.rssi is not None else ""
         typer.echo(f"{device.name}\t{device.address}{suffix}")
+
+
+@app.command()
+def tui(address: str | None = typer.Option(None, "--address", "-a"), timeout: float = 10.0) -> None:
+    run_tui(address=address, timeout=timeout)
 
 
 @app.command()

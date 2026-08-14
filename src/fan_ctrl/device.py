@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import Iterable
 
-from .exceptions import ValidationError
+from .exceptions import DeviceCommError, ValidationError
 from .protocol import (
     CHAR_BATTERY_INFO,
     CHAR_BLE_SN_CONTROL,
@@ -166,14 +166,16 @@ class FanDevice:
 
     async def set_light(self, on: bool) -> None:
         value = b"\x01" if on else b"\x00"
+        last_exc: Exception | None = None
         for _ in range(3):
             try:
                 await self._write(CHAR_LIGHT_CONTROL, value)
                 self.state.light = on
                 return
-            except Exception:
+            except Exception as exc:
+                last_exc = exc
                 await asyncio.sleep(0.2)
-        raise RuntimeError("failed to set light after retries")
+        raise DeviceCommError("failed to set light after retries") from last_exc
 
     async def set_gear_down_mode(self, drop_to_zero: bool) -> None:
         mode = 1 if drop_to_zero else 0
@@ -222,6 +224,19 @@ class FanDevice:
 
     async def get_nature_wind_curve(self) -> bytes:
         return await self._read(CHAR_NATURE_WIND_CURVE)
+
+    async def refresh_state(self) -> None:
+        self.state.power = (await self._read(CHAR_POWER))[0]
+        self.state.fan_speed = (await self._read(CHAR_FAN_SPEED))[0]
+        self.state.nature_wind = bool((await self._read(CHAR_NATURE_WIND))[0])
+        self.state.turbo_mode = bool((await self._read(CHAR_TURBO_MODE))[0])
+        self.state.light = bool((await self._read(CHAR_LIGHT_CONTROL))[0])
+        self.state.gear_down_mode = (await self._read(CHAR_GEAR_DOWN_MODE))[0]
+        self.state.shutdown_delay_seconds = unpack_u16be(await self._read(CHAR_SHUTDOWN_DELAY))
+        calibration = await self._read(CHAR_SPEED_CALIB)
+        self.state.speed_calibration = validate_speed_calibration(calibration[:4])
+        self.state.timer_seconds = await self.get_timer_seconds()
+        self.state.turbo_remaining_seconds = unpack_u16be(await self._read(CHAR_TURBO_REMAINING))
 
     async def get_status(self) -> StatusSnapshot:
         battery = await self.get_battery_info()
