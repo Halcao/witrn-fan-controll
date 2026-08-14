@@ -88,6 +88,8 @@ Start the Textual UI with:
 fan-ctrl tui -a <device-address>
 ```
 
+![fan-ctrl TUI screenshot](docs/tui-screenshot.svg)
+
 The TUI keeps a BLE connection open, refreshes state periodically, and serializes refresh/write operations so they do not overlap. It shows:
 
 - power gear, speed, timer, light, nature wind, turbo, and shutdown delay

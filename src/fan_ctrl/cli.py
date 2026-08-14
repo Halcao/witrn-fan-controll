@@ -7,10 +7,11 @@ import typer
 from typer import Typer
 
 from .device import FanDevice
+from .connection import connect_with_fallback
+from .config import clear_last_address
 from .discovery import scan_w96d
 from .exceptions import FanCtrlError
 from .protocol import StatusSnapshot
-from .transport import BleakTransport
 from .tui import run_tui
 
 app = Typer(help="Control a WITRN W96D fan over BLE.")
@@ -34,20 +35,8 @@ def _parse_on_off(value: str) -> bool:
     raise FanCtrlError("value must be on or off")
 
 
-async def _connect_device(address: str, timeout: float) -> FanDevice:
-    transport = BleakTransport(address, timeout=timeout)
-    device = FanDevice(transport)
-    await device.connect()
-    return device
-
-
 async def _with_device(address: str | None, timeout: float, handler):
-    if address is None:
-        devices = await scan_w96d(timeout=timeout)
-        if not devices:
-            raise FanCtrlError("no W96D device found")
-        address = devices[0].address
-    device = await _connect_device(address, timeout)
+    device, _ = await connect_with_fallback(address, timeout)
     try:
         return await handler(device)
     finally:
@@ -63,6 +52,12 @@ def scan(timeout: float = 5.0) -> None:
     for device in devices:
         suffix = f" rssi={device.rssi}" if device.rssi is not None else ""
         typer.echo(f"{device.name}\t{device.address}{suffix}")
+
+
+@app.command()
+def forget() -> None:
+    clear_last_address()
+    typer.echo("forgot saved device address")
 
 
 @app.command()

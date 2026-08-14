@@ -43,3 +43,17 @@ def test_tui_command_launches_runner(monkeypatch) -> None:
     result = runner.invoke(cli.app, ["tui", "--address", "AA:BB", "--timeout", "3"])
     assert result.exit_code == 0
     assert calls == [("AA:BB", 3.0)]
+
+
+def test_forget_command_clears_saved_address(monkeypatch) -> None:
+    calls = []
+
+    def fake_clear_last_address():
+        calls.append(True)
+
+    monkeypatch.setattr(cli, "clear_last_address", fake_clear_last_address)
+    result = runner.invoke(cli.app, ["forget"])
+
+    assert result.exit_code == 0
+    assert "forgot saved device address" in result.stdout
+    assert calls == [True]

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="title desc">
+  <title id="title">fan-ctrl TUI screenshot</title>
+  <desc id="desc">Illustrative screenshot of the current compact Textual layout with status bar, controls, and timers sections.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f1115; }
+      .frame { fill: #151922; stroke: #3f4a66; stroke-width: 2; }
+      .topbar { fill: #2b6cb0; }
+      .panel { fill: #11151d; stroke: #3e4b66; stroke-width: 2; rx: 10; }
+      .panel-title { fill: #f2f4f8; font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .status { fill: #e9eef7; font: 600 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .label { fill: #cdd6e5; font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .text { fill: #b8c2d6; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .small { fill: #9aa7bd; font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .button { fill: #1e2430; stroke: #5c6b86; stroke-width: 1.5; rx: 7; }
+      .button-text { fill: #eef2f8; font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .input { fill: #0d1017; stroke: #5c6b86; stroke-width: 1.5; rx: 7; }
+      .input-text { fill: #dce4f2; font: 13px monospace; }
+      .accent { fill: #6ea8fe; }
+      .mono { fill: #dce4f2; font: 13px monospace; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="900"/>
+  <rect class="frame" x="24" y="24" width="1232" height="852" rx="14"/>
+  <rect class="topbar" x="24" y="24" width="1232" height="42" rx="14"/>
+  <text x="48" y="52" class="status">fan-ctrl · connected 00:11:22:33:44:55 · 12:34:56</text>
+
+  <rect class="panel" x="48" y="86" width="1184" height="118" rx="12"/>
+  <text x="72" y="120" class="panel-title">Device snapshot</text>
+  <text x="72" y="150" class="mono">Power: 3    Speed: 60%    Timer: 0s    Nature wind: false    Turbo: false</text>
+  <text x="72" y="173" class="mono">Light: true    Gear-down: step    Shutdown delay: 0s</text>
+  <text x="72" y="196" class="mono">Battery: 4968mV  -120mA  4880mWh   Power input: 5000mV  900mA  charge=charging</text>
+
+  <rect class="panel" x="48" y="224" width="1184" height="280" rx="12"/>
+  <text x="72" y="258" class="panel-title">Primary controls</text>
+
+  <text x="72" y="300" class="label">Power</text>
+  <rect class="button" x="150" y="280" width="72" height="30" rx="7"/>
+  <text x="172" y="300" class="button-text">Off</text>
+  <rect class="button" x="232" y="280" width="72" height="30" rx="7"/>
+  <text x="247" y="300" class="button-text">Gear 1</text>
+  <rect class="button" x="314" y="280" width="72" height="30" rx="7"/>
+  <text x="329" y="300" class="button-text">Gear 2</text>
+  <rect class="button" x="396" y="280" width="72" height="30" rx="7"/>
+  <text x="411" y="300" class="button-text">Gear 3</text>
+  <rect class="button" x="478" y="280" width="72" height="30" rx="7"/>
+  <text x="493" y="300" class="button-text">Gear 4</text>
+
+  <text x="72" y="342" class="label">Speed</text>
+  <rect class="input" x="150" y="322" width="120" height="30" rx="7"/>
+  <text x="162" y="342" class="input-text">0-100</text>
+  <rect class="button" x="282" y="322" width="110" height="30" rx="7"/>
+  <text x="304" y="342" class="button-text">Set speed</text>
+
+  <text x="72" y="384" class="label">Modes</text>
+  <rect class="button" x="150" y="364" width="122" height="30" rx="7"/>
+  <text x="162" y="384" class="button-text">Nature wind</text>
+  <rect class="button" x="282" y="364" width="84" height="30" rx="7"/>
+  <text x="305" y="384" class="button-text">Turbo</text>
+  <rect class="button" x="376" y="364" width="84" height="30" rx="7"/>
+  <text x="401" y="384" class="button-text">Light</text>
+  <rect class="button" x="470" y="364" width="96" height="30" rx="7"/>
+  <text x="490" y="384" class="button-text">Refresh</text>
+
+  <text x="72" y="430" class="small">Keyboard: r refresh · q quit</text>
+
+  <rect class="panel" x="48" y="526" width="1184" height="262" rx="12"/>
+  <text x="72" y="560" class="panel-title">Timers and settings</text>
+
+  <text x="72" y="604" class="label">Timer</text>
+  <rect class="input" x="150" y="584" width="120" height="30" rx="7"/>
+  <text x="162" y="604" class="input-text">minutes</text>
+  <rect class="button" x="282" y="584" width="98" height="30" rx="7"/>
+  <text x="299" y="604" class="button-text">Set timer</text>
+  <rect class="button" x="392" y="584" width="92" height="30" rx="7"/>
+  <text x="418" y="604" class="button-text">Cancel</text>
+
+  <text x="72" y="646" class="label">Turbo</text>
+  <rect class="input" x="150" y="626" width="120" height="30" rx="7"/>
+  <text x="162" y="646" class="input-text">seconds</text>
+  <rect class="button" x="282" y="626" width="140" height="30" rx="7"/>
+  <text x="297" y="646" class="button-text">Set turbo time</text>
+
+  <text x="72" y="688" class="label">Shutdown</text>
+  <rect class="input" x="150" y="668" width="120" height="30" rx="7"/>
+  <text x="162" y="688" class="input-text">seconds</text>
+  <rect class="button" x="282" y="668" width="132" height="30" rx="7"/>
+  <text x="297" y="688" class="button-text">Set shutdown</text>
+
+  <text x="72" y="730" class="label">Gear-down</text>
+  <rect class="button" x="150" y="710" width="110" height="30" rx="7"/>
+  <text x="166" y="730" class="button-text">Step down</text>
+  <rect class="button" x="272" y="710" width="124" height="30" rx="7"/>
+  <text x="286" y="730" class="button-text">Drop to zero</text>
+
+  <text x="48" y="836" class="small">Illustrative screenshot of the current compact TUI layout.</text>
+</svg>

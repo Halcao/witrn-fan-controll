@@ -7,11 +7,10 @@ from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Input, Label, Static
 
+from .connection import connect_with_fallback
 from .device import FanDevice
-from .discovery import scan_w96d
 from .exceptions import FanCtrlError
 from .protocol import StatusSnapshot
-from .transport import BleakTransport
 
 
 class FanControlApp(App[None]):
@@ -29,27 +28,56 @@ class FanControlApp(App[None]):
 
     #main {
         height: 1fr;
-        padding: 1;
+        padding: 0 1;
+        overflow-y: auto;
     }
 
     .card {
         border: solid $primary;
-        padding: 1 2;
-        margin-bottom: 1;
+        padding: 0 1;
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        text-style: bold;
     }
 
     .row {
         height: auto;
-        margin-top: 1;
+        margin: 0;
+    }
+
+    .field-label {
+        width: 10;
+        padding-right: 1;
+        content-align: right middle;
     }
 
     Input {
-        width: 16;
+        width: 14;
         margin-right: 1;
     }
 
     Button {
+        min-width: 0;
+        padding: 0 1;
         margin-right: 1;
+    }
+
+    .gear-button {
+        width: 8;
+    }
+
+    .mode-button {
+        width: 13;
+    }
+
+    .action-button {
+        width: 14;
+    }
+
+    .wide-button {
+        width: 16;
     }
     """
     BINDINGS = [
@@ -72,36 +100,43 @@ class FanControlApp(App[None]):
         with Container(id="main"):
             yield Static("Connecting to W96D...", id="snapshot", classes="card")
             with Vertical(classes="card"):
-                yield Label("Primary controls")
+                yield Label("Primary controls", classes="section-title")
                 with Horizontal(classes="row"):
-                    yield Button("Off", id="power-0")
-                    yield Button("Gear 1", id="power-1")
-                    yield Button("Gear 2", id="power-2")
-                    yield Button("Gear 3", id="power-3")
-                    yield Button("Gear 4", id="power-4")
+                    yield Label("Power", classes="field-label")
+                    yield Button("Off", id="power-0", classes="gear-button")
+                    yield Button("Gear 1", id="power-1", classes="gear-button")
+                    yield Button("Gear 2", id="power-2", classes="gear-button")
+                    yield Button("Gear 3", id="power-3", classes="gear-button")
+                    yield Button("Gear 4", id="power-4", classes="gear-button")
                 with Horizontal(classes="row"):
-                    yield Input(placeholder="Speed 0-100", id="speed-input")
-                    yield Button("Set speed", id="set-speed")
-                    yield Button("Nature wind", id="toggle-nature")
-                    yield Button("Turbo", id="toggle-turbo")
-                    yield Button("Light", id="toggle-light")
+                    yield Label("Speed", classes="field-label")
+                    yield Input(placeholder="0-100", id="speed-input")
+                    yield Button("Set speed", id="set-speed", classes="action-button")
                 with Horizontal(classes="row"):
-                    yield Button("Refresh", id="refresh")
+                    yield Label("Modes", classes="field-label")
+                    yield Button("Nature wind", id="toggle-nature", classes="mode-button")
+                    yield Button("Turbo", id="toggle-turbo", classes="mode-button")
+                    yield Button("Light", id="toggle-light", classes="mode-button")
+                    yield Button("Refresh", id="refresh", classes="mode-button")
             with Vertical(classes="card"):
-                yield Label("Timers and settings")
+                yield Label("Timers and settings", classes="section-title")
                 with Horizontal(classes="row"):
-                    yield Input(placeholder="Timer minutes", id="timer-input")
-                    yield Button("Set timer", id="set-timer")
-                    yield Button("Cancel timer", id="cancel-timer")
+                    yield Label("Timer", classes="field-label")
+                    yield Input(placeholder="minutes", id="timer-input")
+                    yield Button("Set timer", id="set-timer", classes="action-button")
+                    yield Button("Cancel", id="cancel-timer", classes="action-button")
                 with Horizontal(classes="row"):
-                    yield Input(placeholder="Turbo seconds", id="turbo-time-input")
-                    yield Button("Set turbo time", id="set-turbo-time")
+                    yield Label("Turbo", classes="field-label")
+                    yield Input(placeholder="seconds", id="turbo-time-input")
+                    yield Button("Set turbo time", id="set-turbo-time", classes="wide-button")
                 with Horizontal(classes="row"):
-                    yield Input(placeholder="Shutdown seconds", id="shutdown-input")
-                    yield Button("Set shutdown", id="set-shutdown")
+                    yield Label("Shutdown", classes="field-label")
+                    yield Input(placeholder="seconds", id="shutdown-input")
+                    yield Button("Set shutdown", id="set-shutdown", classes="wide-button")
                 with Horizontal(classes="row"):
-                    yield Button("Step down", id="gear-step")
-                    yield Button("Drop to zero", id="gear-drop")
+                    yield Label("Gear-down", classes="field-label")
+                    yield Button("Step down", id="gear-step", classes="action-button")
+                    yield Button("Drop to zero", id="gear-drop", classes="action-button")
         yield Footer()
 
     async def on_mount(self) -> None:
@@ -116,21 +151,12 @@ class FanControlApp(App[None]):
 
     async def _connect(self) -> None:
         try:
-            address = self.address
-            if address is None:
-                devices = await scan_w96d(timeout=self.timeout)
-                if not devices:
-                    raise FanCtrlError("no W96D device found")
-                address = devices[0].address
-                self.address = address
-            transport = BleakTransport(address, timeout=self.timeout)
-            self.device = FanDevice(transport)
-            await self.device.connect()
+            self.device, self.address = await connect_with_fallback(self.address, self.timeout)
             async with self._lock:
                 await self.device.refresh_state()
                 snapshot = await self.device.get_status()
             self._render_snapshot(snapshot)
-            self._set_status(f"connected {address}")
+            self._set_status(f"connected {self.address}")
             self._poll_timer = self.set_interval(self.poll_interval, self._poll, pause=False)
         except Exception as exc:
             self._set_status(f"error: {exc}")
