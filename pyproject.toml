@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fan-ctrl"
+version = "0.1.0"
+description = "Python CLI for controlling a WITRN W96D fan over BLE"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "bleak>=0.22",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "pytest-mock",
+]
+
+[project.scripts]
+fan-ctrl = "fan_ctrl.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
